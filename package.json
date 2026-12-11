@@ -8,6 +8,7 @@
     "postinstall": "cp node_modules/motion/dist/motion.js public/vendor/motion.js"
   },
   "dependencies": {
+    "@netlify/blobs": "^8.2.0",
     "motion": "^15.0.2"
   },
   "engines": {
