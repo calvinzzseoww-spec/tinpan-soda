@@ -1,0 +1,16 @@
+{
+  "name": "tinpan-soda",
+  "private": true,
+  "description": "Demo craft-soda site for a fictional brand. Server has no dependencies; the page uses Motion for animation.",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test.js",
+    "postinstall": "cp node_modules/motion/dist/motion.js public/vendor/motion.js"
+  },
+  "dependencies": {
+    "motion": "^15.0.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

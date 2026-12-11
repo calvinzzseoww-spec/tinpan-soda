@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Tinpan Soda Co. — small-batch soda by the crate (demo)</title>
+  <meta name="description" content="A fictional craft soda brand built as a design and engineering demo.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" as="image" href="/img/drop-blood-orange-ginger.png">
+  <link rel="preload" as="image" href="/img/puddle-blood-orange-ginger.png">
+  <script src="/gate.js"></script>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/vendor/motion.js" defer></script>
+  <script src="/shared.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#lineup">Skip to flavours</a>
+
+  <!-- Shared SVG filters: gooey "venom" buttons and the liquid ripple on cans -->
+  <svg class="defs" aria-hidden="true" focusable="false">
+    <filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="6" result="b"/><feColorMatrix in="b" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -9" result="g"/><feComposite in="SourceGraphic" in2="g" operator="atop"/></filter>
+    <filter id="liquid" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.008 0.028" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G" data-liquid-map/></filter>
+  </svg>
+
+  <div class="demo-bar" role="note">Demo site: Tinpan Soda Co. is a made-up brand. Nothing is shipped and no payment is taken.</div>
+
+  <header class="top">
+    <a class="logo" href="/" aria-label="Tinpan Soda Co. home">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="3"/><path d="M12 15h16M20 15v14" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
+      <span>Tinpan</span>
+    </a>
+    <nav aria-label="Main">
+      <a href="#lineup">Flavours</a>
+      <a href="#inside">What's in a can</a>
+      <a href="#track">Track an order</a>
+      <a href="/signup" data-account-link>Sign up</a>
+      <a class="crate-link" href="#crate" data-crate-link>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18l-2 11H5L3 9Zm4 0 3-5m7 5-3-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>
+        Crate <span class="count" data-count>0</span>
+      </a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Hero: layered 3D parallax. Words behind the can, one outlined word in front. -->
+    <section class="hero" data-parallax aria-labelledby="hero-h">
+      <h1 id="hero-h" class="sr">Loud little sodas, sold by the crate</h1>
+      <div class="layer" data-depth="0.12" aria-hidden="true"><p class="word w1">Loud</p><p class="word w2">little</p><p class="word w3">sodas</p></div>
+      <!-- The can drops into a puddle of its own juice; its ingredients float up out of it -->
+      <div class="layer" data-depth="0.3">
+        <div class="stage" data-stage>
+          <img class="puddle" src="/img/puddle-blood-orange-ginger.png" alt="" width="1600" height="900">
+          <div class="splash" aria-hidden="true"></div>
+          <img class="drop" src="/img/drop-blood-orange-ginger.png" alt="A can of Tinpan Blood Orange &amp; Ginger" width="900" height="1200">
+          <ul class="floats" aria-label="What goes in it"></ul>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <p class="pour-count" aria-hidden="true"><span data-pour-i>01</span> / <span data-pour-n>06</span></p>
+        <h2 class="pour-name" data-pour-name aria-live="polite">Loading flavours</h2>
+        <p class="pour-meta" data-pour-meta></p>
+        <div class="pour-ctrl">
+          <button class="arrow" type="button" data-pour="-1" aria-label="Previous flavour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="arrow" type="button" data-pour="1" aria-label="Next flavour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="venom" type="button" data-pour-more><span class="venom-bg" aria-hidden="true"><i></i><i></i><i></i></span><span class="venom-label">More info</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Lineup: image accordion, cans break out of the top of their panels -->
+    <section id="lineup" class="lineup" aria-labelledby="lineup-h">
+      <div class="section-head">
+        <h2 id="lineup-h">Pick your <span class="hl">six</span></h2>
+        <p>$3.25 to $3.75 a can · free delivery over $30 · tap a can to look closer</p>
+      </div>
+      <ul class="accordion" data-flavours aria-live="polite">
+        <li class="loading">Pouring the lineup…</li>
+      </ul>
+    </section>
+
+    <!-- Exploded view, driven by scroll -->
+    <section id="inside" class="inside" aria-labelledby="inside-h" data-explode>
+      <div class="inside-sticky">
+        <h2 id="inside-h">What's in a can</h2>
+        <div class="explode-stage" aria-hidden="true">
+          <img class="part part-body" src="/img/part-body.png" alt="" width="800" height="1200" loading="lazy">
+          <img class="part part-label" src="/img/part-label.png" alt="" width="800" height="1200" loading="lazy">
+          <img class="part part-lid" src="/img/part-lid.png" alt="" width="800" height="1200" loading="lazy">
+        </div>
+        <dl class="callouts">
+          <div class="c-lid"><dt>Stay-on tab</dt><dd>Crack it, pour it into a glass with ice, or drink it straight. 330&nbsp;ml.</dd></div>
+          <div class="c-label"><dt>Pressed and steeped</dt><dd>Fruit pressed, roots steeped and spices toasted in-house. Nothing labelled "natural flavouring".</dd></div>
+          <div class="c-body"><dt>Sugar turned down</dt><dd>Just enough cane sugar to carry the flavour: 29 to 55&nbsp;kcal a can.</dd></div>
+          <div class="c-batch"><dt>Stamped and numbered</dt><dd>About 2,000 cans a run. When one sells out, the next batch follows in a couple of weeks.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="news" aria-labelledby="news-h">
+      <img class="news-can" src="/img/can-yuzu-lemongrass.png" alt="" width="800" height="1200" loading="lazy">
+      <div class="news-copy">
+        <h2 id="news-h">Hear about new batches</h2>
+        <p>One email when a new flavour is ready, nothing else</p>
+        <form data-news class="inline-form">
+          <label class="sr" for="news-email">Email</label>
+          <input id="news-email" name="email" type="email" placeholder="you@example.com" autocomplete="email" required>
+          <button class="btn btn-dark" type="submit">Sign up</button>
+          <label class="consent"><input type="checkbox" name="consent" required><span>I agree to get emails from Tinpan and can unsubscribe any time. See the <a href="/privacy">privacy notice</a>.</span></label>
+        </form>
+        <p class="msg" data-news-msg role="status"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-stage" aria-hidden="true">
+      <p class="big">Tinpan</p>
+      <img class="foot-can" src="/img/can-blackberry-sage.png" alt="" width="800" height="1200" loading="lazy">
+    </div>
+    <p>Tinpan Soda Co. is a fictional brand made for a design and development demo. Any resemblance to a real company is coincidental.</p>
+    <p><a href="/privacy">Privacy notice</a> · <a href="/terms">Terms</a></p>
+  </footer>
+
+  <dialog class="pop box box-wide" data-box="crate" aria-labelledby="crate-h">
+    <div class="pop-card">
+      <button class="pop-close" type="button" data-box-close aria-label="Close">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <div class="pop-scroll">
+    <section id="crate" class="crate" aria-labelledby="crate-h">
+      <div class="crate-list">
+        <h2 id="crate-h">Your crate</h2>
+        <ul class="crate-items" data-crate></ul>
+        <div class="orders-empty" data-crate-empty>
+          <img src="/img/can-yuzu-lemongrass.png" alt="" width="800" height="1200">
+          <h3>Your crate is empty</h3>
+          <p>Open More info on any flavour to add a few cans.</p>
+        </div>
+        <div class="totals-card" data-totals hidden>
+          <form class="promo" data-promo>
+            <label class="sr" for="promo">Promo code</label>
+            <input id="promo" name="code" placeholder="Promo code" autocomplete="off" maxlength="20">
+            <button class="btn btn-dark" type="submit">Apply</button>
+          </form>
+          <p class="promo-on" data-promo-on hidden>
+            <span class="promo-chip"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><strong data-promo-code></strong> applied</span>
+            <button class="promo-x" type="button" data-promo-remove>Remove</button>
+          </p>
+          <p class="msg" data-promo-msg role="status"></p>
+          <dl class="totals">
+            <div><dt>Subtotal</dt><dd data-subtotal></dd></div>
+            <div class="disc" data-discount-row hidden><dt data-discount-label>Discount</dt><dd data-discount></dd></div>
+            <div><dt>Delivery</dt><dd data-shipping></dd></div>
+            <div class="grand"><dt>Total</dt><dd data-total></dd></div>
+          </dl>
+        </div>
+      </div>
+
+      <form class="checkout" data-checkout novalidate>
+        <h3>Delivery details</h3>
+        <label>Full name <input name="name" autocomplete="name" required maxlength="80"></label>
+        <label>Email <input name="email" type="email" autocomplete="email" required></label>
+        <label>Delivery address <textarea name="address" rows="3" autocomplete="street-address" required maxlength="300"></textarea></label>
+        <p class="fineprint">Demo only: your order is saved on the server, but nothing is shipped or charged.</p>
+        <button class="btn" type="submit" data-place disabled>Place order</button>
+        <div class="msg" data-checkout-msg role="status"></div>
+      </form>
+    </section>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="pop box box-orders" data-box="track" aria-labelledby="track-h">
+    <div class="pop-card">
+      <button class="pop-close" type="button" data-box-close aria-label="Close">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <div class="pop-scroll">
+    <section id="track" class="track orders" aria-labelledby="track-h">
+      <h2 id="track-h">Your orders</h2>
+      <ol class="order-list" data-orders></ol>
+      <div class="orders-empty" data-orders-empty hidden>
+        <img src="/img/can-blackberry-sage.png" alt="" width="800" height="1200">
+        <h3>No orders yet</h3>
+        <p>Orders you place in this browser show up here, with where each one is up to.</p>
+      </div>
+    </section>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="pop" data-pop aria-labelledby="pop-name">
+    <div class="pop-card">
+      <button class="pop-close" type="button" data-pop-close aria-label="Close">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <div class="pop-scroll" data-pop-scroll>
+        <div class="pop-top">
+          <div class="pop-stage" data-pop-stage>
+            <div class="stage" data-pop-can-stage>
+              <img class="puddle" src="data:," alt="" width="1600" height="900">
+              <div class="splash" aria-hidden="true"></div>
+              <img class="drop" src="data:," alt="" width="900" height="1200">
+              <ul class="floats" aria-hidden="true"></ul>
+            </div>
+          </div>
+          <div class="pop-info">
+            <div class="stamp-small" data-pop-stamp></div>
+            <h2 id="pop-name" data-pop-name></h2>
+            <p class="pop-note" data-pop-note></p>
+            <ul class="pop-chips" data-pop-chips></ul>
+            <p class="pop-about" data-pop-about></p>
+          </div>
+        </div>
+        <section class="pop-sec" aria-labelledby="pop-ing-h">
+          <h3 id="pop-ing-h">What's in it</h3>
+          <ol class="pop-ing" data-pop-ing></ol>
+        </section>
+        <section class="pop-sec pop-good" aria-labelledby="pop-good-h">
+          <div class="pop-good-head"><h3 id="pop-good-h">Why you'll like it</h3><p>Per 330 ml can. Sugar comes from cane and fruit, nothing else.</p></div>
+          <dl class="pop-facts" data-pop-facts></dl>
+          <div class="pop-taste">
+            <h4>How it tastes</h4>
+            <dl class="taste" data-pop-taste></dl>
+          </div>
+        </section>
+      </div>
+      <div class="pop-buy">
+        <img class="bb-can" data-pop-buy-can src="data:," alt="" width="800" height="1200">
+        <p class="bb-name"><strong data-pop-buy-name></strong><span data-pop-buy-price></span></p>
+        <div class="qty" role="group" aria-label="Quantity">
+          <button type="button" data-pop-qty="-1" aria-label="One fewer"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+          <output data-pop-qty-n aria-live="polite">1</output>
+          <button type="button" data-pop-qty="1" aria-label="One more"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M8 3v10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+        </div>
+        <button class="venom" type="button" data-pop-add><span class="venom-bg" aria-hidden="true"><i></i><i></i><i></i></span><span class="venom-label" data-pop-add-label>Add to crate</span></button>
+      </div>
+    </div>
+  </dialog>
+
+  <template id="flavour-tpl">
+    <li class="panel">
+      <button class="panel-can" type="button"><img src="/img/can-blood-orange-ginger.png" alt="" width="800" height="1200" loading="lazy"></button>
+      <div class="panel-body">
+        <h3 class="f-name"></h3>
+        <p class="f-note"></p>
+        <p class="f-meta"><span class="f-price"></span><span class="f-kcal"></span></p>
+        <button class="btn btn-light more" type="button">More info</button>
+      </div>
+      <p class="panel-tab" aria-hidden="true"></p>
+    </li>
+  </template>
+</body>
+</html>

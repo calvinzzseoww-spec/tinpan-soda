@@ -1,0 +1,6 @@
+node_modules/
+data/db.json
+progress/
+render/
+.impeccable/
+.DS_Store

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Sign up · Tinpan Soda Co. (demo)</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/vendor/motion.js" defer></script>
+  <script src="/shared.js" defer></script>
+  <script src="/signup.js" defer></script>
+</head>
+<body class="auth-page">
+  <div class="demo-bar" role="note">Demo site: Tinpan Soda Co. is a made-up brand. Nothing is shipped and no payment is taken.</div>
+
+  <header class="top">
+    <a class="logo" href="/" aria-label="Tinpan Soda Co. home">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="3"/><path d="M12 15h16M20 15v14" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
+      <span>Tinpan</span>
+    </a>
+  </header>
+
+  <main class="auth">
+    <p class="auth-word" aria-hidden="true">Tinpan</p>
+    <img class="auth-can auth-can-l" src="/img/can-yuzu-lemongrass.png" alt="" width="800" height="1200">
+    <img class="auth-can auth-can-r" src="/img/can-sour-cherry-cola.png" alt="" width="800" height="1200">
+
+    <div class="auth-card signup">
+      <p class="step-n" data-step-n>Step 1 of 2</p>
+      <div data-step="cookies">
+        <h1 id="signup-h">Welcome to Tinpan</h1>
+        <p class="lede">Before you look around, cookies. Pick what you're happy with.</p>
+        <ul class="cookie-list">
+          <li><label class="switch"><input type="checkbox" checked disabled><span><strong>Essential</strong>Keeps your crate and checkout working. Always on.</span></label></li>
+          <li><label class="switch"><input type="checkbox" name="analytics"><span><strong>Analytics</strong>Counts visits so we know which flavours people look at.</span></label></li>
+          <li><label class="switch"><input type="checkbox" name="marketing"><span><strong>Marketing</strong>Shows you Tinpan ads on other sites.</span></label></li>
+        </ul>
+        <div class="row-btns">
+          <button class="btn btn-light-line" type="button" data-cookies="save">Save my choices</button>
+          <button class="btn btn-dark" type="button" data-cookies="all">Accept all</button>
+        </div>
+        <p class="fineprint">Demo: these cookies are pretend. Only your choice is remembered, in this browser.</p>
+      </div>
+
+      <form data-step="account" data-signup novalidate hidden>
+        <h1>Create an account</h1>
+        <p class="lede">Track orders and check out faster. Or skip it and look around as a guest.</p>
+        <label>Name <input name="name" autocomplete="name" required maxlength="80"></label>
+        <label>Email <input name="email" type="email" autocomplete="email" required></label>
+        <label>Password <input name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="200"><span class="hint">At least 8 characters</span></label>
+        <button class="btn" type="submit" data-signup-btn>Create account</button>
+        <p class="or"><span>or</span></p>
+        <button class="btn btn-light-line" type="button" data-guest>Continue as guest</button>
+        <p class="msg" data-signup-msg role="status"></p>
+        <p class="fineprint">Demo: your account is saved on this demo server only, with the password hashed.</p>
+      </form>
+    </div>
+  </main>
+</body>
+</html>
