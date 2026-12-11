@@ -3,7 +3,7 @@ import { getStore } from '@netlify/blobs';
 import api from '../../api.js';
 
 // shortcut: whole database in one blob, read-modify-write per request; two writes at the same instant can lose one. Fine for a demo, use a real database before real traffic.
-const blobs = () => getStore('tinpan');
+const blobs = () => getStore({ name: 'tinpan', consistency: 'strong' }); // strong: an order can be looked up the moment it is placed
 const store = {
   load: async () => api.blankDb((await blobs().get('db', { type: 'json' })) || {}),
   save: async (db) => { await blobs().setJSON('db', db); },
