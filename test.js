@@ -38,6 +38,17 @@ server.listen(0, async () => {
     assert.strictEqual((await fetch(base + '/../server.js')).status !== 200, true);
     assert.strictEqual((await fetch(base + '/%')).status, 400); // malformed URL must not crash
     assert.strictEqual((await fetch(base + '/img/hero-can.png')).status, 200);
+    // Guardrails: the server ignores prices, discounts and prototype tricks sent by the visitor.
+    const forged = await (await post('/api/orders', { name: 'A', address: 'B', email: 'a@b.co', discount: 99, total: 0, items: [{ id: 'yuzu-lemongrass', qty: 1, each: 0 }] })).json();
+    assert.strictEqual(forged.total, 8);
+    const proto = await fetch(base + '/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"__proto__":{"isAdmin":true},"name":"A","address":"B","email":"a@b.co","items":[{"id":"yuzu-lemongrass","qty":1}]}' });
+    assert.strictEqual(proto.status, 201);
+    assert.strictEqual(({}).isAdmin, undefined);
+    // 10 writes a minute per visitor: 9 above, so the 10th passes and the 11th is refused.
+    assert.strictEqual((await post('/api/newsletter', { email: 'e@f.co', consent: true })).status, 200);
+    assert.strictEqual((await post('/api/newsletter', { email: 'e@f.co', consent: true })).status, 429);
+    assert.strictEqual((await post('/api/quote', { items: [{ id: 'yuzu-lemongrass', qty: 1 }] })).status, 200); // quotes are not limited
+    assert.match((await fetch(base + '/')).headers.get('content-security-policy'), /frame-ancestors 'none'/);
     console.log('All checks passed.');
   } finally { server.close(); }
 });

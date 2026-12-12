@@ -30,7 +30,17 @@ const emailOk = (e) => typeof e === 'string' && e.length <= 254 && /^[^\s@]+@[^\
 const clean = (s, max) => (typeof s === 'string' ? s.trim().slice(0, max) : '');
 const ok = (status, body) => ({ status, body });
 
-async function handle(method, route, body, store) {
+// shortcut: counts live in memory per process (so per Netlify instance); the rateLimit in netlify/functions/api.mjs is the cap across instances.
+const WRITES_PER_MIN = 10, writes = new Map();
+function limitWrites(ip) {
+  const now = Date.now(), recent = (writes.get(ip) || []).filter((t) => now - t < 60e3);
+  if (recent.length >= WRITES_PER_MIN) throw Object.assign(new Error('Too many tries. Wait a minute and try again.'), { status: 429 });
+  if (writes.size > 1e4) writes.clear(); // keep memory bounded
+  writes.set(ip, [...recent, now]);
+}
+
+async function handle(method, route, body, store, ip = 'unknown') {
+  if (method === 'POST' && route !== '/api/quote') limitWrites(ip); // quote saves nothing and runs on every crate change
   if (method === 'GET' && route === '/api/flavours') return ok(200, flavours);
 
   if (method === 'POST' && route === '/api/quote') return ok(200, priceOrder(body.items, body.promo));

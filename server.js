@@ -42,7 +42,7 @@ function serveStatic(req, res) {
       'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream',
       'X-Content-Type-Options': 'nosniff',
       'Cache-Control': 'no-cache', // browsers re-check files, so edits show on a normal reload
-      'Content-Security-Policy': "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'",
+      'Content-Security-Policy': "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; frame-ancestors 'none'",
       'X-Robots-Tag': 'noindex', // demo site: keep it out of search engines
     });
     res.end(data);
@@ -51,14 +51,14 @@ function serveStatic(req, res) {
 
 async function api(req, res, route) {
   const body = req.method === 'POST' ? await readJson(req) : {};
-  const { status, body: out } = await handle(req.method, route, body, fileStore);
+  const { status, body: out } = await handle(req.method, route, body, fileStore, req.socket.remoteAddress); // socket address, never X-Forwarded-For (anyone can fake it)
   send(res, status, out);
 }
 
 const server = http.createServer((req, res) => {
   const route = new URL(req.url, 'http://x').pathname;
   if (!route.startsWith('/api/')) return serveStatic(req, res);
-  api(req, res, route).catch((e) => send(res, 400, { error: e.message }));
+  api(req, res, route).catch((e) => { console.warn('refused', req.method, route, e.message); send(res, e.status || 400, { error: e.message }); });
 });
 
 if (require.main === module) {
