@@ -301,10 +301,12 @@ document.addEventListener('click', (e) => {
 const account = () => JSON.parse(localStorage.getItem('tinpan-account') || 'null');
 (function welcome() {
   const acc = account(), link = $('[data-account-link]');
-  if (acc) {
-    link.textContent = 'Sign out';
-    link.title = acc.guest ? 'Browsing as a guest' : `Signed in as ${acc.name}`;
+  if (acc?.guest) {
+    link.textContent = 'Sign out'; link.title = 'Browsing as a guest';
     link.addEventListener('click', () => localStorage.removeItem('tinpan-account')); // then /signup shows again
+  } else if (acc) {
+    link.textContent = 'Account'; link.title = `Signed in as ${acc.name}`; link.href = '/signup?step=security';
+    api('/api/me').catch(() => { localStorage.removeItem('tinpan-account'); link.textContent = 'Sign in'; link.href = '/signup?step=signin'; }); // session expired or signed out elsewhere
   }
   const draft = JSON.parse(sessionStorage.getItem('tinpan-checkout') || 'null'), form = $('[data-checkout]');
   if (draft) { for (const k of ['name', 'email', 'address']) if (draft[k]) form[k].value = draft[k]; sessionStorage.removeItem('tinpan-checkout'); }
@@ -389,7 +391,8 @@ function orderCard(o) {
   </li>`;
 }
 async function renderOrders() {
-  const list = $('[data-orders]'), ids = myOrders();
+  const list = $('[data-orders]'), mine = account()?.email ? await api('/api/orders/mine').catch(() => []) : [];
+  const ids = [...new Set([...mine, ...myOrders()])].slice(0, 30); // account orders from any device, plus ones placed here
   const orders = (await Promise.all(ids.map((id) => api(`/api/orders/${id}`).catch(() => null)))).filter(Boolean);
   list.innerHTML = orders.map(orderCard).join('');
   $$('.ol-art', list).forEach((el) => el.dataset.c && el.style.setProperty('--c', el.dataset.c)); // CSP blocks inline style attributes

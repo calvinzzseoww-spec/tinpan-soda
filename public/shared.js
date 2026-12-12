@@ -126,7 +126,7 @@ function tick(el, value) {
 async function api(path, body) {
   const res = await fetch(path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : undefined);
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || 'Something went wrong. Try again.');
+  if (!res.ok) throw Object.assign(new Error(data.error || 'Something went wrong. Try again.'), { data });
   return data;
 }
 

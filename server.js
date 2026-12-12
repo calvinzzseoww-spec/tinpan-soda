@@ -6,6 +6,7 @@ const path = require('node:path');
 const PORT = process.env.PORT || 4321;
 const PUBLIC = path.join(__dirname, 'public');
 const DB_FILE = process.env.DB_FILE || path.join(__dirname, 'data', 'db.json');
+process.env.SMS_DEV ??= '1'; // local only: print text-message codes to this console instead of sending them
 const { handle, priceOrder, blankDb } = require('./api.js');
 
 // shortcut: JSON file store, single process only; move to SQLite/Postgres before real traffic.
@@ -15,8 +16,8 @@ const fileStore = {
   save: async (next) => { db = next; fs.mkdirSync(path.dirname(DB_FILE), { recursive: true }); fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2)); },
 };
 
-function send(res, status, body) {
-  res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+function send(res, status, body, cookie) {
+  res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...(cookie && { 'Set-Cookie': cookie }) }); // no Secure flag: localhost is plain http
   res.end(JSON.stringify(body));
 }
 
@@ -51,8 +52,8 @@ function serveStatic(req, res) {
 
 async function api(req, res, route) {
   const body = req.method === 'POST' ? await readJson(req) : {};
-  const { status, body: out } = await handle(req.method, route, body, fileStore, req.socket.remoteAddress); // socket address, never X-Forwarded-For (anyone can fake it)
-  send(res, status, out);
+  const { status, body: out, cookie } = await handle(req.method, route, body, fileStore, req.socket.remoteAddress, req.headers.cookie); // socket address, never X-Forwarded-For (anyone can fake it)
+  send(res, status, out, cookie);
 }
 
 const server = http.createServer((req, res) => {

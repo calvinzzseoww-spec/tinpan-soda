@@ -53,8 +53,62 @@
         <p class="or"><span>or</span></p>
         <button class="btn btn-light-line" type="button" data-guest>Continue as guest</button>
         <p class="msg" data-signup-msg role="status"></p>
+        <p class="fineprint">Already have an account? <button class="link-btn" type="button" data-go="signin">Sign in</button></p>
         <p class="fineprint">Demo: your account is saved on this demo server only, with the password hashed.</p>
       </form>
+
+      <form data-step="signin" data-signin novalidate hidden>
+        <h1>Sign in</h1>
+        <label>Email <input name="email" type="email" autocomplete="username" required></label>
+        <label>Password <input name="password" type="password" autocomplete="current-password" required maxlength="200"></label>
+        <label data-code-field hidden>6-digit code <input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7"><span class="hint" data-code-hint></span></label>
+        <button class="btn" type="submit" data-signin-btn>Sign in</button>
+        <button class="link-btn" type="button" data-text-me hidden>Text me a code instead</button>
+        <p class="msg" data-signin-msg role="status"></p>
+        <p class="fineprint">New here? <button class="link-btn" type="button" data-go="account">Create an account</button></p>
+      </form>
+
+      <div data-step="security" hidden>
+        <h1>Your account</h1>
+        <p class="lede" data-me></p>
+        <div class="twofa">
+          <p><strong>Authenticator app</strong> <span class="status-tag" data-2fa-state></span></p>
+          <p class="fineprint">The safest option. Signing in needs your password and a 6-digit code from an app such as Google Authenticator, Microsoft Authenticator or Apple Passwords.</p>
+          <button class="btn" type="button" data-2fa-start>Turn on 2FA</button>
+          <form data-2fa-setup novalidate hidden>
+            <p class="fineprint">1. In your authenticator app, add an account and type this key. On a phone you can <a data-2fa-uri href="#">open it in your app</a> instead.</p>
+            <code class="key" data-2fa-key></code>
+            <label>2. Enter the 6-digit code it shows <input name="code" inputmode="numeric" autocomplete="one-time-code" required maxlength="7"></label>
+            <button class="btn" type="submit">Turn on</button>
+          </form>
+          <form data-2fa-off novalidate hidden>
+            <label>To turn it off, enter a current code <input name="code" inputmode="numeric" autocomplete="one-time-code" required maxlength="7"></label>
+            <button class="btn btn-light-line" type="submit">Turn off 2FA</button>
+          </form>
+          <p class="msg" data-2fa-msg role="status"></p>
+        </div>
+        <div class="twofa" data-sms-box>
+          <p><strong>Text message</strong> <span class="status-tag" data-sms-state></span></p>
+          <p class="fineprint" data-sms-off hidden>Text-message codes aren't switched on for this site yet.</p>
+          <form data-sms-add novalidate>
+            <label>Mobile number <input name="phone" type="tel" autocomplete="tel" placeholder="+1 555 123 4567" required maxlength="20"><span class="hint">Include the country code. We'll text you a code to confirm it.</span></label>
+            <button class="btn" type="submit">Text me a code</button>
+          </form>
+          <form data-sms-confirm novalidate hidden>
+            <label>Code we texted you <input name="code" inputmode="numeric" autocomplete="one-time-code" required maxlength="7"></label>
+            <button class="btn" type="submit">Confirm number</button>
+          </form>
+          <form data-sms-remove novalidate hidden>
+            <label>To remove this number, enter your password <input name="password" type="password" autocomplete="current-password" required maxlength="200"></label>
+            <button class="btn btn-light-line" type="submit">Remove number</button>
+          </form>
+          <p class="msg" data-sms-msg role="status"></p>
+        </div>
+        <div class="row-btns">
+          <a class="btn btn-light-line" href="/">Back to the shop</a>
+          <button class="btn btn-dark" type="button" data-signout>Sign out</button>
+        </div>
+      </div>
     </div>
   </main>
 </body>
